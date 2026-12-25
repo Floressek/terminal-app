@@ -1,0 +1,45 @@
+.snake {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: var(--top);
+}
+.snake-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 0.4em;
+}
+.snake-bar b,
+.snake-over b {
+  font-weight: 400;
+  color: var(--bright);
+}
+.snake .stop {
+  margin: 0;
+}
+.snake-field {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  place-content: center;
+  touch-action: none;
+}
+.snake canvas {
+  display: block;
+  color: var(--text);
+}
+.snake-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  background: color-mix(in srgb, var(--back) 80%, transparent);
+}
+.snake-over p {
+  margin: 0 0 0.6em;
+}

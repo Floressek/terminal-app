@@ -1,119 +1,111 @@
-# Terminal Portfolio
+# Terminal portfolio
 
-A creative, interactive terminal-styled portfolio website built with React.
+You walk into a dark room. An old computer barely glows on the desk. You walk up, switch it on, and it is my portfolio: a working terminal inside the glass. You are not the only one who came in.
 
-## Overview
+The screen is the only lamp in the room, so `theme synthwave` changes more than the text.
 
-This project is a personal portfolio website designed to mimic a terminal/command-line interface. It offers a unique and interactive way for visitors to explore information about me, my skills, projects, and contact details through familiar terminal commands.
+## Run it
 
-## Features
+```bash
+pnpm install
+pnpm dev      # http://localhost:5173
+pnpm test
+pnpm typecheck
+pnpm lint
+pnpm format
+pnpm build    # checks the types, then writes static files to dist/
+```
 
-- **Interactive Terminal Interface**: Type commands to navigate and explore content
-- **Multiple Themes**: Choose between different visual themes (default, hacker, retro, synthwave)
-- **Portfolio View**: Switch to a more traditional portfolio layout with a single command
-- **Terminal Controls**: Minimize, maximize, and close the terminal just like a real application
-- **Command History**: Navigate through previously entered commands using arrow keys
-- **Easter Eggs**: Fun hidden commands and features to discover
-- **Responsive Design**: Works on desktop and mobile devices
+Node 22.13 or newer, only to build. Nothing runs on the server afterwards.
 
-## Available Commands
+## Host it
 
-| Command      | Description                                      |
-|--------------|--------------------------------------------------|
-| `help`       | Display a list of available commands             |
-| `about`      | Display information about me                     |
-| `projects`   | View my portfolio projects                       |
-| `skills`     | Display my technical skills                      |
-| `contact`    | Show my contact information                      |
-| `interests`  | Display my personal interests                    |
-| `education`  | Show my educational background                   |
-| `portfolio`  | Switch to visual portfolio mode                  |
-| `matrix`     | Enter the Matrix (Easter egg)                    |
-| `quote`      | Display a random programming quote               |
-| `clear`      | Clear the terminal screen                        |
-| `theme`      | Change terminal theme (try: default, hacker, retro, synthwave) |
+`dist/` is a static site: about 1 MB, 290 KB compressed. No backend, database or environment variables, and it works from a subfolder.
 
-## Technologies Used
+- **Any static host:** build with `pnpm build`, publish `dist`.
+- **Railway:** it recognises Vite and serves `dist` on its own. Leave the custom start command empty, because there is no `start` script.
+- **Your own server:** turn on gzip or brotli. Names in `assets/` contain a hash, so cache those files for good and never cache `index.html`.
 
-- React.js
-- CSS3 (with custom animations)
-- JavaScript ES6+
-- React Hooks (useState, useEffect, useRef)
-- HTML5
+It has to be served over HTTP; opening `index.html` from the disk shows only the title. Visitors need a browser from 2024 or later. Without WebGL 2 they get the terminal without the room.
 
-## Installation and Setup
+## Change what it says
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/terminal-portfolio.git
-   cd terminal-portfolio
-   ```
+Everything about me lives in `src/data`. Commands, files inside the terminal, the portfolio page, the opening title and the facts in `index.html` read from there, so a new job is one edit.
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+| File                     | What is in it                                                |
+| ------------------------ | ------------------------------------------------------------ |
+| `profile.ts`             | name, role, work, education, papers, certifications, contact |
+| `projects.ts`            | projects; `featured` ones show first                         |
+| `skills.ts`, `thesis.ts` | skills by group, thesis facts and results                    |
+| `themes.ts`              | phosphor colours, and the light each one throws              |
+| `eggs.ts`                | hints for what is hidden in the room                         |
+| `horror.ts`              | what everything says in horror mode                          |
 
-3. **Start the development server**
-   ```bash
-   npm start
-   ```
-   For Node.js versions 17 and above, you may need to use:
-   ```bash
-   set NODE_OPTIONS=--openssl-legacy-provider && npm start
-   ```
+## How it fits together
 
-4. **Build for production**
-   ```bash
-   npm run build
-   ```
+React and strict TypeScript. The room is plain three.js.
 
-## Customization
+```text
+src/
+  App.tsx          puts the room, the overlay and the terminal together
+  page.ts          what the page knows about the visit: events in, state out
+  components/
+    Room/          the 3D part, downloaded separately
+      engine.ts    builds the room and runs the rest once per frame
+      visit.ts     where the visitor is: walk, desk, sitting, terminal, leaving
+      eyes.ts      the camera
+      tube.ts      the glow of the screen, which lights the room
+      eggs/        one file per thing you can click
+      horror/      what moves in with horror mode
+      scene/       what the room looks like
+    Hud/           title, captions and hints over the room
+    Terminal/      the text on the glass; Portfolio/ and Snake/ open inside it
+  shell/           parser, runner, registry, session
+  commands/        plain objects, one file per group
+  filesystem/      in-memory files, built from src/data
+  games/           rules of Snake, the chess position
+  hooks/           gestures, switches that are remembered, the shell session
+```
 
-### Personalizing Content
+Three rules keep it apart:
 
-To update the portfolio with your information:
+- Only `visit.ts` decides where the visitor is. The camera, the lights and the page follow it.
+- The room and the terminal never import each other. `App` hands one what it needs from the other.
+- `shell`, `commands`, `filesystem` and `games` have no React in them, so they are tested without a page.
 
-1. Open `src/Terminal.js`
-2. Update the following variables:
-    - `projects` array with your own projects
-    - `skills` object with your technical skills
-    - Command outputs in the `commands` object
+If the room fails to load, or there is no WebGL, the page is just the terminal.
 
-### Adding New Commands
+### Horror mode
 
-To add new commands:
+On when somebody comes in, and so is the sound. Both have a button in the corner of the room and a command in the terminal, and the browser remembers what a visitor chose. The defaults are two lines in `App.tsx`: change `hasRoom && !calm` to `false` and the first visit is an ordinary one.
 
-1. Add your command function to the `commands` object in `src/Terminal.js`
-2. Update the help text in the `help` command function
-3. (Optional) Add any new styles needed in `src/Terminal.css`
+- `follower.ts` is the second shadow in the light from the door. When that falls shut, `haunting.ts` takes over and decides what happens when; `nerve.ts` how far the hands dare to come. While there is something to read under them they are patient.
+- `grip.ts` walks the fingertips over an edge, `finger.ts` bends the joints so that the tip ends up there, `skin.ts` pulls the skin over them.
+- One number, `dread`, goes from 0 to 1 and takes the moon, the blinds, the hum and the picture with it.
+- The hands lie on top of the text. In this mode the page puts the canvas above the terminal, and the glass in it is a hole.
 
-### Changing Themes
+People who ask their system for less motion start without it. If they turn it on they get the hands and the red moon, but nothing jumps at them.
 
-To modify existing themes or add new ones:
+Browsers allow no sound before the first click or key, so `sound.ts` waits for one. In a background tab it stops.
 
-1. Open `src/Terminal.css`
-2. Find the theme section (search for `.theme-default`, `.theme-hacker`, etc.)
-3. Update colors or add a new theme class
+### Add a command
 
-## Contributing
+Put it in one of the files in `src/commands`:
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+```ts
+hello: {
+  description: 'Say hello',
+  usage: 'hello [name]',
+  run: ({ args }) => `Hello, ${args[0] ?? 'stranger'}`,
+},
+```
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+It shows up in `help`, `man`, `which` and Tab. A string is always shown as text; for markup use the `html` template from `utils/markup.ts`, which escapes what you put into it. An async generator can print over time and stops on Ctrl+C.
+
+### Add something to click in the room
+
+Start with its hint in `data/eggs.ts`. From there the compiler asks for the rest: a file in `Room/eggs`, which follows the interface in `egg.ts`, and a line in `index.ts` next to it. `coffee.ts` is the simplest one to copy.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgements
-
-- Inspired by terminal/command-line interfaces
-- Font used: Courier New, Monaco
-- Terminal design inspired by macOS Terminal and popular code editors
-
----
+MIT, see [LICENSE](LICENSE). The font is [VT323](https://fonts.google.com/specimen/VT323), under the OFL.
