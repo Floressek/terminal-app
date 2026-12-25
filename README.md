@@ -81,12 +81,14 @@ On when somebody comes in, and so is the sound. Both have a button in the corner
 
 - `follower.ts` is the second shadow in the light from the door. When that falls shut, `haunting.ts` takes over and decides what happens when; `nerve.ts` how far the hands dare to come. While there is something to read under them they are patient.
 - `grip.ts` walks the fingertips over an edge, `finger.ts` bends the joints so that the tip ends up there, `skin.ts` pulls the skin over them.
-- One number, `dread`, goes from 0 to 1 and takes the moon, the blinds, the hum and the picture with it.
+- One number, `dread`, goes from 0 to 1 and takes the moon, the blinds, the sound and the picture with it.
 - The hands lie on top of the text. In this mode the page puts the canvas above the terminal, and the glass in it is a hole.
 
 People who ask their system for less motion start without it. If they turn it on they get the hands and the red moon, but nothing jumps at them.
 
 Browsers allow no sound before the first click or key, so `sound.ts` waits for one. In a background tab it stops.
+
+The sound that is always there has six layers, one file each in `Room/background`: rain, an old computer, a radio next to a station, a screen without a signal, the lamp in the corridor and a soft chord. How much there is of each stands at the top of `background.ts`, next to `VOLUME` and `HORROR`. Nothing is downloaded, all of it is synthesized.
 
 ### Add a command
 

@@ -80,7 +80,7 @@ interface Now {
 
 /**
  * Runs horror mode. `on` means it may come, `here` that it has, which is not before the door is
- * shut. `dread` follows from 0 to 1 and drives the moon, the blinds, the hum and the picture.
+ * shut. `dread` follows from 0 to 1 and drives the moon, the blinds, the sound and the picture.
  */
 export default class Haunting {
   readonly group = new Group();

@@ -3,37 +3,45 @@ import Sound from '../components/Room/sound';
 
 const param = () => ({
   value: 0,
-  setTargetAtTime: vi.fn<(value: number, at: number, within: number) => void>(),
+  setTargetAtTime() {},
   setValueAtTime() {},
   exponentialRampToValueAtTime() {},
 });
 const node = () => ({
+  type: '',
   gain: param(),
   frequency: param(),
   detune: param(),
+  playbackRate: param(),
+  pan: param(),
   Q: param(),
-  connect: <Node>(next: Node) => next,
+  inputs: [] as unknown[],
+  connect<Next extends { inputs?: unknown[] }>(next: Next) {
+    next.inputs?.push(this);
+    return next;
+  },
   start() {},
+  stop() {},
 });
 
 const speakers: Speaker[] = [];
 class Speaker {
   state = 'running';
   currentTime = 0;
-  sampleRate = 8000;
+  sampleRate = 800;
   destination = node();
   played = 0;
-  notes: ReturnType<typeof node>[] = [];
   createGain = node;
   createBiquadFilter = node;
-  createBuffer = () => ({ getChannelData: () => new Float32Array(1) });
+  createStereoPanner = node;
+  createConvolver = node;
+  createOscillator = node;
+  createBuffer = (_: number, length: number) => {
+    const data = new Float32Array(length);
+    return { getChannelData: () => data };
+  };
   constructor() {
     speakers.push(this);
-  }
-  createOscillator() {
-    const note = node();
-    this.notes.push(note);
-    return note;
   }
   createBufferSource() {
     this.played += 1;
@@ -48,6 +56,13 @@ class Speaker {
   }
 }
 
+/** How many noises start while `action` runs. */
+const played = (action: () => void) => {
+  const before = speakers[0]?.played ?? 0;
+  action();
+  return (speakers[0]?.played ?? 0) - before;
+};
+
 const visitor = { hasBeenActive: false };
 const click = () => {
   visitor.hasBeenActive = true;
@@ -60,6 +75,7 @@ const look = (away: boolean) => {
 
 let sound: Sound;
 beforeEach(() => {
+  vi.useFakeTimers();
   vi.stubGlobal('AudioContext', Speaker);
   Object.defineProperty(navigator, 'userActivation', { value: visitor, configurable: true });
   visitor.hasBeenActive = false;
@@ -69,6 +85,7 @@ beforeEach(() => {
 afterEach(() => {
   sound.dispose();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 test('waits for a sign of the visitor, as browsers want it', () => {
@@ -78,8 +95,7 @@ test('waits for a sign of the visitor, as browsers want it', () => {
   click();
   click();
   expect(speakers).toHaveLength(1);
-  sound.step();
-  expect(speakers[0]?.played).toBeGreaterThan(0);
+  expect(played(() => sound.step())).toBeGreaterThan(0);
 });
 
 test('starts at once when the visitor clicked before there was a room', () => {
@@ -99,8 +115,8 @@ test('is quiet in a tab nobody looks at, and saves nothing up for later', () => 
   sound.turn(true);
   look(true);
   expect(speakers[0]?.state).toBe('suspended');
-  sound.door();
-  expect(speakers[0]?.played).toBe(0);
+  expect(played(() => sound.door())).toBe(0);
+  expect(played(() => vi.advanceTimersByTime(2000))).toBe(0);
   look(false);
   expect(speakers[0]?.state).toBe('running');
   sound.turn(false);
@@ -109,16 +125,26 @@ test('is quiet in a tab nobody looks at, and saves nothing up for later', () => 
   expect(speakers[0]?.state).toBe('suspended');
 });
 
-test('hums without deep bass, also when horror mode puts it out of tune', () => {
+test('plays on by itself, as long as it is on', () => {
   click();
   sound.turn(true);
-  sound.hum(1, 1);
-  const pitches = speakers[0]?.notes.map(({ frequency, detune }) => {
-    const [cents = 0] = detune.setTargetAtTime.mock.lastCall ?? [];
-    return frequency.value * 2 ** (cents / 1200);
-  });
-  expect(pitches).not.toHaveLength(0);
-  expect(Math.min(...(pitches ?? []))).toBeGreaterThan(120);
+  expect(played(() => vi.advanceTimersByTime(400))).toBeGreaterThan(0);
+  sound.turn(false);
+  vi.advanceTimersByTime(2000);
+  expect(speakers[0]?.state).toBe('suspended');
+  sound.turn(true);
+  expect(speakers[0]?.state).toBe('running');
+});
+
+test('lets no deep bass through to the speakers', () => {
+  click();
+  sound.turn(true);
+  expect(speakers[0]?.destination.inputs).toEqual([
+    expect.objectContaining({
+      type: 'highpass',
+      frequency: expect.objectContaining({ value: 90 }) as unknown,
+    }),
+  ]);
 });
 
 test('is gone with the room', () => {

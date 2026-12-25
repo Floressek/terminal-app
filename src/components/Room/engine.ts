@@ -379,7 +379,7 @@ export default class RoomEngine {
     });
     this.#lights.update({ tube, seat: visit.seat, eyes, glow: eggs.glow });
     this.#air.update(tube, time);
-    this.sound.hum(tube.level * (1 - 0.6 * visit.seat), this.#dread);
+    this.sound.follow(tube.level, this.#dread);
     this.#computer.update(tube, {
       time,
       near: visit.seat,
