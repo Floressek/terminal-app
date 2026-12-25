@@ -1,9 +1,36 @@
-.App {
-  width: 100vw;
-  height: 100vh;
-  background: #000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.stage {
+  position: relative;
+  height: 100%;
   overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.stage-terminal {
+  touch-action: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.stage-loading,
+.stage-walk {
+  cursor: grab;
+}
+.stage-walk:active {
+  cursor: grabbing;
+}
+.stage-desk,
+.stage-hover {
+  cursor: pointer;
+}
+.room,
+.room canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+/* Horror mode: the canvas lies on top of the terminal, and the glass in it is transparent. */
+.stage-haunted.stage-terminal .room {
+  z-index: 3;
+  pointer-events: none;
 }

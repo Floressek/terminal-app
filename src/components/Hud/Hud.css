@@ -1,0 +1,127 @@
+.credits {
+  position: absolute;
+  z-index: 1;
+  top: max(8%, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  padding: 0 16px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 1.4s;
+}
+.credits-gone {
+  opacity: 0;
+}
+.credits h1 {
+  margin: 0;
+  font: inherit;
+  font-size: clamp(42px, 6vw, 68px);
+  line-height: 0.95;
+}
+.credits p {
+  margin: 0.15em 0 0;
+  font-size: clamp(21px, 2.3vw, 26px);
+  opacity: 0.75;
+}
+
+.hint,
+.corner button {
+  appearance: none;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  text-shadow:
+    0 0 10px #000,
+    0 0 3px #000;
+}
+.foot {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: max(3%, calc(env(safe-area-inset-bottom) + 12px));
+  display: grid;
+  justify-items: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.stage-loading .foot,
+.stage-walk .foot {
+  bottom: max(6%, calc(env(safe-area-inset-bottom) + 20px));
+}
+.caption {
+  margin: 0 0 4px;
+  max-width: 34ch;
+  min-height: 1.1em;
+  font-size: clamp(25px, 2.6vw, 32px);
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 0 14px #000,
+    0 0 4px #000,
+    0 2px 0 #000;
+}
+.hint {
+  padding: 0 1.2em;
+  font-size: 24px;
+  white-space: nowrap;
+  pointer-events: auto;
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.hint-second {
+  font-size: 21px;
+  opacity: 0.6;
+  animation: none;
+}
+.hint-second:hover {
+  opacity: 1;
+}
+.hint-quiet {
+  opacity: 0.3;
+  animation: none;
+}
+.corner {
+  position: absolute;
+  z-index: 1;
+  top: env(safe-area-inset-top);
+  right: env(safe-area-inset-right);
+  display: flex;
+  padding: 4px 8px;
+}
+.corner button {
+  padding: 0 10px;
+  white-space: nowrap;
+  opacity: 0.62;
+}
+.corner button:hover {
+  opacity: 1;
+}
+.hint:focus-visible,
+.corner button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+  opacity: 1;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (max-width: 400px) {
+  .corner button span {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .corner {
+    left: 0;
+    justify-content: space-between;
+  }
+  .credits {
+    top: 13%;
+  }
+}

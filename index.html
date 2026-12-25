@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{name}}, {{role}}</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#010203" />
+    <meta name="description" content="{{name}}, {{role}} in {{city}}. {{pitch}}" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <style>
+      body {
+        margin: 0;
+        background: #010203;
+        color: #e9dfcd;
+      }
+      .boot {
+        padding-top: 13vh;
+        text-align: center;
+        font:
+          24px/1.2 'VT323',
+          'Courier New',
+          monospace;
+      }
+      .boot h1 {
+        margin: 0;
+        font: inherit;
+        font-size: clamp(42px, 6vw, 68px);
+        line-height: 0.95;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot">
+        <h1>{{name}}</h1>
+        <p>{{role}} at {{company}}</p>
+      </div>
+    </div>
+    <noscript>
+      <p>
+        {{role}} at {{company}}, {{city}}. <a href="{{GitHub}}">GitHub</a>,
+        <a href="{{LinkedIn}}">LinkedIn</a>
+      </p>
+    </noscript>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>
